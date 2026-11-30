@@ -1,7 +1,6 @@
 ---
 name: principle-pin-the-scenario-randomize-the-noise
 description: Use when invoked by the user
-disable-model-invocation: true
 ---
 
 # Pin the scenario, randomize the noise

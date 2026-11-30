@@ -27,7 +27,5 @@ Finding _facts_ is your job, never the user's. When a frontier question needs a 
 
 The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
 
-Do not use sub-agents to explore the codebase.
-
-/principle-escalate-by-impact $principle-escalate-by-impact
-/principle-narrow-scope-done-right $principle-narrow-scope-done-right
+/principle-escalate-by-impact 
+/principle-narrow-scope-done-right 

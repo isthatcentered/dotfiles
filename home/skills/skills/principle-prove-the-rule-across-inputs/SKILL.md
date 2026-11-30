@@ -1,7 +1,6 @@
 ---
 name: principle-prove-the-rule-across-inputs
 description: Use when invoked by the user
-disable-model-invocation: true
 ---
 
 # Prove the rule across inputs

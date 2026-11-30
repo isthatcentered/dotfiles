@@ -1,7 +1,6 @@
 ---
 name: principle-test-behavior-not-implementation
 description: Use when invoked by the user
-disable-model-invocation: true
 ---
 
 # Test Behavior, Not Implementation

@@ -1,7 +1,6 @@
 ---
 name: principle-escalate-by-impact
 description: Use when invoked by the user
-disable-model-invocation: true
 ---
 # Escalate by impact
 
