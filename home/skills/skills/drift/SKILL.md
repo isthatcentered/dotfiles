@@ -2,9 +2,8 @@
 name: drift
 description: Review a given slice of code and identify drift
 ---
-Look at all the code given by the user, what code is left behind from a previous behavior or more convoluted than necessary and should be removed/rethought/simplified ? These are refactorings, meaning they can impact the structure of the code but never the behavior.
+The code in scope was built one step at a time, by many hands, none of whom saw the whole feature. Now that the feature's behavior is known, ask: "If we were writing this from scratch to do exactly what it does today, what would we build?"
 
-If you find an opportunity for a valuable change that might change behavior, present it as explplicitely behavior changing.
+The gap between that design and the current code is drift: leftovers from earlier behavior, accidental structure, and complexity the feature doesn't need. Propose refactorings (changes in structure, not behavior) that close the gap without changing behavior. Flag any valuable behavior-changing ideas separately and say so explicitly.
 
-Present the findings by priority. 
-
+Present findings by priority.
