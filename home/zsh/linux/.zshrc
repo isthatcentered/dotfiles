@@ -55,6 +55,7 @@ alias codex='codex --sandbox danger-full-access'
 alias sol='codex --model gpt-6-sol --config model_reasoning_effort=high'
 alias claude='claude --dangerously-skip-permissions'
 alias clauda='command clauda --dangerously-skip-permissions'
+alias agy='agy --dangerously-skip-permissions'
 
 eval "$(direnv hook zsh)"
 
