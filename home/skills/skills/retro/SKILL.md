@@ -1,55 +1,39 @@
 ---
 name: retro
-description: "Conduct a retrospective on a coding session."
+description: "Audit a completed session for hidden agent friction, slow commands, and environment/instruction gaps, ranked by impact."
 disable-model-invocation: true
 ---
-his took quite some time. Can you give me a time table for the commands you ran that ran over 10s and a split of time
-  between your work and task (scripts/checks/...) work.
 
-- Things that took too long (command/script/...)
-- Conflicting/out of date instructions that introduced confusion
-- Recurring friction
-- 
+Conduct a **friction retrospective** on the completed work. Agents silently power through papercuts by improvising workarounds; your job is to surface what actually slowed you down, misled you, or broke so the user can fix the root cause.
 
+Inspect the **entire session**—every tool call, command output, timing, retry, failed attempt, workaround, wrong turn, and instruction file consulted (default to the current session; if the user specifies another session, read its logs/transcript). Do not summarize the task—diagnose the friction.
 
-Gate: Recur
+Stay open-ended. Look for **anything** in the repo, environment, tooling, instructions, or workflow that created drag or forced a workaround (for example: failing or slow commands, environment quirks, stale or conflicting docs/`AGENTS.md`/skills, missing guardrails or visibility, awkward contracts). Treat those only as examples, not a closed list.
 
+## Gate
 
-The user has asked for a **retrospective**. You are suggesting improvements to the coding agent's **environment** to improve future runs.
+Only report **durable, actionable friction** that will hurt future sessions. Drop normal task debugging, agent mistakes unrelated to the environment/instructions, and one-off session noise. An item passes only if it hits at least one condition:
 
-## Steps
+- **Recurring drag (3+ times):** Repeated command failures, retries, environment/tooling quirks, workarounds, or navigation struggles.
+- **Misleading source (even once):** Conflicting, stale, or wrong instructions (`AGENTS.md`, skills, docs, types, error messages) that caused a wrong turn or extra work.
+- **Slow command (>15s):** Any command, script, or check that took over 15 seconds.
+- **Major durable blocker (even once):** A broken harness, missing guardrail, or environment/contract gap that cost substantial time or forced an ugly workaround—only if future sessions will hit it too.
 
-1. Call the Skill tool with `writing-for-agents` for the writing style guide.
+If nothing crosses the gate, say so briefly and stop. Never pad the report.
 
-2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one.
+## Output
 
-3. Look for candidates for improvement in these categories.
+Report only—do not edit files until the user decides what to fix.
 
-- **Navigation**: how easy was it for the agent to find the right files? Are there hidden dependencies between files? Would a **navigation pointer** make it easier? _Use when_ the session took a long time to find a piece of information.
-- **Automated checks**: are there automated checks that could catch errors the agent made? Linting, typing, tests, filesystem linters? Read the repo's own check command first (its `package.json`/build-tool `lint`/`check` scripts, its CI workflow), so a check that already exists but sits unwired or silently broken is the finding, not a reinvention. A repo with no **guardrail** (no pre-commit hook and no CI job running its lint/typecheck/test command) is itself a finding: an un-linted repo is a standing missed opportunity, not a neutral default. _Use when_ the agent made a mistake an automated check could have caught, or the repo has no guardrail at all.
-- **Coding standards**: should the **reviewer agent** be given a new rule to enforce? Should an existing rule be removed or clarified? Classify the violation first: a **mechanical** one (a fixed syntactic pattern, a banned API, an import shape, a file-location rule) gets a deterministic check, full stop: a custom rule in the repo's own linter, a new pre-commit hook, or a new CI job, whichever the repo's language and existing guardrail make cheapest. Default to building the check over writing the rule. Reserve `CODING_STANDARDS.md` for genuine **judgement calls** (cross-file consistency, "matches the surrounding style," anything no guardrail could ever substitute for). _Use when_ the reviewer agent failed to catch a mistake.
-- **Global AGENTS.md**: are there any steering instructions that should be moved to coding standards (or automated checks) instead? _Use when_ the AGENTS.md file is particularly large - in the repo OR the user's global scope.
-- **Tool economy**: did the agent make expensive tool calls that could be streamlined? Is there any custom tooling (CLI's, MCP's) that is particularly token-inefficient? _Use when_ the agent made an expensive tool call.
-- **No-ops**: look for instructions in steering files that don't modify the agent's behavior. _Use when_ the steering files are large and unwieldy.
-- **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
+### 1. Friction findings (most handicapping first)
 
-4. Present these candidates to the user, in order of severity.
+For each finding:
+- **Title & cost:** Affected area + symptom, with concrete cost (frequency, time/retries lost, workaround used).
+- **Observed:** What you wanted vs. what happened, backed by concrete evidence (exact commands, file paths, short excerpts) so a future agent can act without this transcript. Separate observed facts from suspected root causes—do not invent a root cause.
+- **Proposed fix:** The smallest durable fix to the owning contract or environment. Prefer deterministic fixes (checks, scripts, tooling, better errors, concise pointers) over adding prose rules to always-loaded files like `AGENTS.md`.
 
-## Reference
+### 2. Slow commands (>15s)
 
-### Implementation vs Review
-
-Remember that all work goes through two stages: implementation and review. The implementation agent has the most **context pressure**. They are responsible for exploration, writing code, and debugging failures.
-
-The review agent has the least context pressure - it receives a diff, so no exploration needed. It often does not need to write code or debug.
-
-This means that the review agent should be responsible for imposing coding standards, not the implementation agent.
-
-### Files
-
-You have access to several files in the repo:
-
-- `CLAUDE.md`/`AGENTS.md`: these files are pushed to the context window of any agent working in this repo. They should be used incredibly sparingly, usually only for **navigation pointers** to other files.
-- `CODING_STANDARDS.md`: this file is read during review, not implementation. Add **navigation pointers** to docs folders if the standards file gets more than 1,000 lines long.
-- Docs: use docs as references files, pointed to by other files. Look for existing docs before writing new ones.
-- Skills: use skills for docs (since their description goes into the agent's context window), or for user-invoked commands. Follow the advice in the `writing-for-agents` skill.
+Include only if any command ran over 15s:
+- Compact table: `Command | Runs | Duration (total / max) | Notes / Fix idea`
+- When timings are observable, include a rough split between **agent work** (reading/editing/reasoning) and **waiting on commands/scripts/checks**.
