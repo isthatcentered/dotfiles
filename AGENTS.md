@@ -3,3 +3,4 @@
 - Commit and push once your changes are validated
 - Re-link the files using go run . {linux|macos} once a change is done
 - Never force push
+- Do not use worktrees in this repo, work on main
