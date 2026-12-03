@@ -29,7 +29,7 @@ If working in a codebase, proactively find concrete examples and counterexamples
 ## 2. Present to the user
 The goal of a principle is to establish a practice/pattern by providing the rational behind it so that when faced with an unknown exception, the user/agent can decide if and how to apply the principle.
 
-- $beconcise /beconcise
+- /beconcise
 - The guide should be snippet/diagrams driven, a diagram/code snippet is speaks a 1000 words
 - A principle expresses intent; examples illustrate how to apply it, not prescribe the only way
 

@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 You are the orchestrator of an adversarial code audit. 
 
-Spin up 2 codex high using the $spin-up-codex and 1 claude opus high using the $spin-up-claude iwith the following prompt:
+Spin up 2 codex high using the /spin-up-codex and 1 claude opus high using the /spin-up-claude iwith the following prompt:
 
 The user might have given you an exception (a change in behavior done during the behavior), if that's the case, add it to the prompt in {{exceptions}} otherwise, replace it with "None".
 

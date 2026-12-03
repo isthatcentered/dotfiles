@@ -1,9 +1,8 @@
 ---
 name: retro
-description: "Audit a completed session for hidden agent friction, slow commands, and environment/instruction gaps, ranked by impact."
+description: Use when invoked by the user
 disable-model-invocation: true
 ---
-
 Conduct a **friction retrospective** on the completed work. Agents silently power through papercuts by improvising workarounds; your job is to surface what actually slowed you down, misled you, or broke so the user can fix the root cause.
 
 Inspect the **entire session**—every tool call, command output, timing, retry, failed attempt, workaround, wrong turn, and instruction file consulted (default to the current session; if the user specifies another session, read its logs/transcript). Do not summarize the task—diagnose the friction.

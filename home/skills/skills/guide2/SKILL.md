@@ -20,7 +20,7 @@ Do not invent precedence.
 - Distinguish required constraints from preferred implementations.
 - Keep rationale, practices, and exceptions together.
 - Link to canonical guidance rather than duplicating it.
-- $beconcise
+- /beconcise
 
 ## Guide template
 

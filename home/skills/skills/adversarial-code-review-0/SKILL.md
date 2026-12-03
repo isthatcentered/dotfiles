@@ -8,7 +8,7 @@ You are the orchestrator of an adversarial code review.
 
 The user will have given you a scope for the code review, replace the {{review_scope}} variable with it.
 
-Spin up 2 codex high using the $spin-up-codex and 1 claude opus high using the $spin-up-claude with the prompt in [REVIEW-PROMPT.md](./REVIEW-PROMPT.md). Read that file, replace {{review_scope}} with the user's scope, and pass the resulting prompt to each agent.
+Spin up 2 codex high using the /spin-up-codex and 1 claude opus high using the /spin-up-claude with the prompt in [REVIEW-PROMPT.md](./REVIEW-PROMPT.md). Read that file, replace {{review_scope}} with the user's scope, and pass the resulting prompt to each agent.
 
 Collect all the findings. De-duplicate them (if a finding has been surfaced by mutltiple agents, only keep one version of the finding).
 
