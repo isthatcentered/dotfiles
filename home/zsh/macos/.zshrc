@@ -70,6 +70,7 @@ alias webcodex="codex \
     -c 'mcp_servers.chrome-devtools.args=[\"-y\", \"chrome-devtools-mcp@latest\"]' \
     -c 'mcp_servers.chrome-devtools.enabled=true'"
 alias claude='claude --dangerously-skip-permissions'
+alias agy='agy --dangerously-skip-permissions'
 alias ls='ls --color'
 alias vim='nvim'
 alias c='clear'
