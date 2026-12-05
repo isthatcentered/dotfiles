@@ -36,12 +36,6 @@ autoload -Uz compinit && compinit
 
 zinit cdreplay -q
 
-# Keybindings
-bindkey -e
-bindkey '^p' history-search-backward
-bindkey '^n' history-search-forward
-bindkey '^[w' kill-region
-
 # History
 HISTSIZE=5000
 HISTFILE=~/.zsh_history
@@ -199,6 +193,19 @@ ZSH_THEME="robbyrussell"
 plugins=(git)
 
 source $ZSH/oh-my-zsh.sh
+
+# Keybindings go after oh-my-zsh, whose key-bindings lib resets to emacs mode.
+bindkey -v
+export KEYTIMEOUT=1  # switch to normal mode on Esc without the default 0.4s delay
+
+# Press v in normal mode to edit the current command in $EDITOR.
+autoload -Uz edit-command-line
+zle -N edit-command-line
+bindkey -M vicmd 'v' edit-command-line
+
+bindkey '^p' history-search-backward
+bindkey '^n' history-search-forward
+bindkey '^[w' kill-region
 
 # User configuration
 
