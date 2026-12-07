@@ -114,7 +114,6 @@ class Worker:
     stdout_path: Path
     stderr_path: Path
     agent: str = ""
-    output_path: Path | None = None
     model: str = ""
     end_logged: bool = False
     stop_status: str = "cancelled"
@@ -124,8 +123,7 @@ def log(message):
     print(message, file=sys.stderr, flush=True)
 
 
-def start_worker(command, cwd, directory, name, workers, logger, agent="", output_path=None,
-                 model=""):
+def start_worker(command, cwd, directory, name, workers, logger, agent="", model=""):
     directory.mkdir(parents=True, exist_ok=True)
     stdout_path, stderr_path = directory / "stdout.log", directory / "stderr.log"
     started = time.monotonic()
@@ -145,7 +143,7 @@ def start_worker(command, cwd, directory, name, workers, logger, agent="", outpu
                      agent=agent, model=model, error=str(error),
                      duration_seconds=round(time.monotonic() - started, 6))
         raise
-    worker = Worker(name, process, started, stdout_path, stderr_path, agent, output_path, model)
+    worker = Worker(name, process, started, stdout_path, stderr_path, agent, model)
     workers.append(worker)
     logger.write("process.started", f"Started {name}", process=name, agent=agent,
                  model=model, pid=process.pid)
@@ -168,25 +166,17 @@ def failure(worker, message):
     return ReviewError(f"{worker.name}: {message}" + (f"\n{details}" if details else ""))
 
 
-def codex_session_id(worker):
-    with worker.stdout_path.open() as events:
-        for line in events:
-            try:
-                event = json.loads(line)
-            except ValueError:
-                continue
-            if isinstance(event, dict) and event.get("type") == "thread.started":
-                return event["thread_id"]
-    raise failure(worker, "CLI output did not include a session ID")
-
-
 def read_review(worker):
     try:
-        if worker.agent == "codex":
-            result = json.loads(worker.output_path.read_text())
-            session_id = codex_session_id(worker)
+        response = json.loads(worker.stdout_path.read_text())
+        if not isinstance(response, dict):
+            raise failure(worker, "CLI output was not a JSON object")
+        if worker.agent == "agy":
+            if response.get("status") != "SUCCESS":
+                raise failure(worker, "review failed")
+            result = response["structured_output"]
+            session_id = response["conversation_id"]
         else:
-            response = json.loads(worker.stdout_path.read_text())
             if response.get("is_error") or response.get("subtype", "success") != "success":
                 raise failure(worker, "review failed")
             result = response["structured_output"]
@@ -258,13 +248,11 @@ def stop_workers(workers, logger):
             log_worker_end(worker, logger, worker.stop_status)
 
 
-def reviewer_command(reviewer, schema_path, output_path):
-    if reviewer["agent"] == "codex":
-        return ["codex", "exec", "--json", "--color", "never",
-                "--dangerously-bypass-approvals-and-sandbox", "--model", reviewer["model"],
-                "-c", f'model_reasoning_effort="{EFFORT}"',
-                "--output-schema", str(schema_path), "--output-last-message", str(output_path),
-                PROMPT]
+def reviewer_command(reviewer, schema_path):
+    if reviewer["agent"] == "agy":
+        return ["agy", "-p", PROMPT, "--output-format", "json", "--model", reviewer["model"],
+                "--dangerously-skip-permissions", "--disable-slash-commands",
+                "--json-schema", str(schema_path)]
     return ["claude", "-p", PROMPT, "--output-format", "json", "--model", reviewer["model"],
             "--effort", EFFORT, "--dangerously-skip-permissions",
             "--json-schema", schema_path.read_text()]
@@ -331,12 +319,11 @@ def review(repo, branch, reviewers, timeout, logger, source):
             reviewers_running = []
             for index, reviewer in enumerate(reviewers):
                 directory = logger.directory / "reviewers" / str(index)
-                output_path = directory / "findings.json"
-                command = reviewer_command(reviewer, schema_path, output_path)
+                command = reviewer_command(reviewer, schema_path)
                 reviewers_running.append(start_worker(
                     command, checkout, directory,
                     f"reviewer {index + 1} ({reviewer['agent']}, {reviewer['model']})",
-                    workers, logger, reviewer["agent"], output_path, reviewer["model"]))
+                    workers, logger, reviewer["agent"], reviewer["model"]))
             results = wait_for(reviewers_running, timeout, logger)
     finally:
         with logger.step("cleanup", temporary_directory=temporary.name):
@@ -363,10 +350,10 @@ def reviewer_list(value):
         raise argparse.ArgumentTypeError("must be a nonempty JSON array")
     for reviewer in reviewers:
         if (not isinstance(reviewer, dict) or set(reviewer) != {"agent", "model"}
-                or reviewer["agent"] not in ("codex", "claude")
+                or reviewer["agent"] not in ("agy", "claude")
                 or not isinstance(reviewer["model"], str) or not reviewer["model"].strip()):
             raise argparse.ArgumentTypeError(
-                'each reviewer must be {"agent": "codex" | "claude", "model": "nonempty string"}')
+                'each reviewer must be {"agent": "agy" | "claude", "model": "nonempty string"}')
     return reviewers
 
 
@@ -393,7 +380,7 @@ def main(argv=None):
     parser.add_argument("--branch", type=nonempty,
                         help="Local branch to publish and review (default: current branch)")
     parser.add_argument("--reviewers", required=True, type=reviewer_list,
-                        help="JSON array of {agent: codex|claude, model: string}")
+                        help="JSON array of {agent: agy|claude, model: string}")
     parser.add_argument("--timeout", type=positive_seconds, default=DEFAULT_TIMEOUT_SECONDS,
                         help="Timeout per reviewer in seconds (default: 1200)")
     args = parser.parse_args(argv)

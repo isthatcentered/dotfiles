@@ -51,11 +51,11 @@ class ReviewTests(unittest.TestCase):
         self.sessions.mkdir()
         self.tools = self.root / "fake tools"
         self.tools.mkdir()
-        for name in ("codex", "claude"):
+        for name in ("agy", "claude"):
             wrapper = self.tools / name
             wrapper.write_text(f"#!{sys.executable}\nimport runpy\n"
                                f"runpy.run_path({str(SKILL / 'tests/fake_cli.py')!r}, "
-                               "run_name='__main__')\n")
+                               f"init_globals={{'AGENT': {name!r}}}, run_name='__main__')\n")
             wrapper.chmod(0o755)
 
     def git(self, *args):
@@ -124,13 +124,13 @@ class ReviewTests(unittest.TestCase):
         self.fail(f"process {pid} is still running")
 
     def test_parallel_ordered_findings_and_shared_requested_checkout(self):
-        reviewers = [{"agent": "codex", "model": "slow"},
-                     {"agent": "codex", "model": "fast"},
+        reviewers = [{"agent": "agy", "model": "slow"},
+                     {"agent": "agy", "model": "fast"},
                      {"agent": "claude", "model": "middle"}]
         result = self.run_review(reviewers)
         self.assertEqual(result.returncode, 0, result.stderr)
         groups = json.loads(result.stdout)
-        self.assertEqual([group["agent"] for group in groups], ["codex", "codex", "claude"])
+        self.assertEqual([group["agent"] for group in groups], ["agy", "agy", "claude"])
         self.assertTrue(all(set(group) == {"agent", "sessionId", "findings"} for group in groups))
         findings = [finding for group in groups for finding in group["findings"]]
         self.assertEqual([f["summary"] for f in findings],
@@ -156,9 +156,12 @@ class ReviewTests(unittest.TestCase):
         finished = sorted(records, key=lambda r: r["finished"])
         self.assertEqual([r["model"] for r in finished], ["fast", "middle", "slow"])
         for record in records:
-            bypass = ("--dangerously-bypass-approvals-and-sandbox" if record["agent"] == "codex"
-                      else "--dangerously-skip-permissions")
-            self.assertIn(bypass, record["args"])
+            self.assertIn("--dangerously-skip-permissions", record["args"])
+            if record["agent"] == "agy":
+                self.assertIn("--disable-slash-commands", record["args"])
+                self.assertNotIn("--effort", record["args"])
+            else:
+                self.assertIn("--effort", record["args"])
         self.assertEqual((self.repo / "app.py").read_text(), "uncommitted user change\n")
         self.assertEqual((self.repo / "untracked.txt").read_text(), "untracked user change\n")
         self.assertEqual(self.git("branch", "--show-current"), "feature/example")
@@ -178,8 +181,8 @@ class ReviewTests(unittest.TestCase):
         processes = [e for e in events if e["event"] == "process.finished"
                      and (e["agent"] or e["process"] in ("push", "clone"))]
         self.assertEqual([e["process"] for e in processes],
-                         ["push", "clone", "reviewer 2 (codex, fast)", "reviewer 3 (claude, middle)",
-                          "reviewer 1 (codex, slow)"])
+                         ["push", "clone", "reviewer 2 (agy, fast)", "reviewer 3 (claude, middle)",
+                          "reviewer 1 (agy, slow)"])
         self.assertTrue(all(e["duration_seconds"] > 0 and e["exit_code"] == 0
                             for e in processes))
         self.assertGreaterEqual(processes[-1]["duration_seconds"], 0.6)
@@ -195,9 +198,9 @@ class ReviewTests(unittest.TestCase):
         self.assertIn("cleanup", completed_steps)
         self.assertIn("write_output", completed_steps)
         self.assertEqual((directory / "clone" / "stdout.log").read_text(), "")
-        self.assertIn("captured Codex stdout", (directory / "reviewers/0/stdout.log").read_text())
-        self.assertIn("captured Codex stderr", (directory / "reviewers/0/stderr.log").read_text())
-        self.assertEqual(json.loads((directory / "reviewers/0/findings.json").read_text()),
+        self.assertIn("captured agy stderr", (directory / "reviewers/0/stderr.log").read_text())
+        self.assertIn("conversation_id", json.loads((directory / "reviewers/0/stdout.log").read_text()))
+        self.assertEqual(json.loads((directory / "reviewers/0/stdout.log").read_text())["structured_output"],
                          {"findings": groups[0]["findings"]})
         self.assertIn("session_id", json.loads((directory / "reviewers/2/stdout.log").read_text()))
 
@@ -207,7 +210,7 @@ class ReviewTests(unittest.TestCase):
         wrapper.write_text(f"#!{sys.executable}\nimport os, sys, time\ntime.sleep(0.25)\n"
                            f"os.execv({real_git!r}, [{real_git!r}, *sys.argv[1:]])\n")
         wrapper.chmod(0o755)
-        result = self.run_review([{"agent": "codex", "model": "one"}])
+        result = self.run_review([{"agent": "agy", "model": "one"}])
         self.assertEqual(result.returncode, 0, result.stderr)
         _, events = self.read_run_log()
         clone = next(e for e in events if e["event"] == "process.finished" and e["process"] == "clone")
@@ -236,7 +239,7 @@ class ReviewTests(unittest.TestCase):
         expected_history = self.git("log", "--format=%H%n%B", "--name-status", "--no-renames",
                                     "--diff-merges=first-parent", "HEAD")
         expected_patch = self.git("show", "--format=%B", "--no-renames", historical_commit)
-        command, env = self.invocation([{"agent": "codex", "model": "history"},
+        command, env = self.invocation([{"agent": "agy", "model": "history"},
                                         {"agent": "claude", "model": "one"}])
         env["REVIEW_TEST_COMMIT"] = historical_commit
         result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=15)
@@ -260,7 +263,7 @@ class ReviewTests(unittest.TestCase):
         self.assert_cleaned()
 
     def test_simultaneous_runs_have_distinct_persistent_logs(self):
-        command, env = self.invocation([{"agent": "codex", "model": "one"}])
+        command, env = self.invocation([{"agent": "agy", "model": "one"}])
         processes = []
         try:
             for _ in range(2):
@@ -298,7 +301,7 @@ class ReviewTests(unittest.TestCase):
     def test_missing_remote_branch_is_created_before_review(self):
         self.remote_git("update-ref", "-d", "refs/heads/feature/example")
         commit = self.git("rev-parse", "feature/example")
-        result = self.run_review([{"agent": "codex", "model": "one"}])
+        result = self.run_review([{"agent": "agy", "model": "one"}])
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.remote_git("rev-parse", "feature/example"), commit)
         self.assertEqual(self.read_records()[0]["commit"], commit)
@@ -324,7 +327,7 @@ class ReviewTests(unittest.TestCase):
     def test_current_branch_and_source_default_to_working_directory(self):
         nested = self.repo / "nested directory"
         nested.mkdir()
-        command, env = self.invocation([{"agent": "codex", "model": "one"}], branch=None)
+        command, env = self.invocation([{"agent": "agy", "model": "one"}], branch=None)
         source_index = command.index("--source")
         del command[source_index:source_index + 2]
         result = subprocess.run(command, cwd=nested, env=env, capture_output=True,
@@ -335,17 +338,17 @@ class ReviewTests(unittest.TestCase):
 
     def test_detached_head_requires_explicit_local_branch(self):
         self.git("checkout", "--detach", "-q")
-        result = self.run_review([{"agent": "codex", "model": "one"}], branch=None)
+        result = self.run_review([{"agent": "agy", "model": "one"}], branch=None)
         self.assert_failed(result)
         self.assertIn("HEAD is detached", result.stderr)
         self.assertEqual(self.read_records(), [])
-        result = self.run_review([{"agent": "codex", "model": "one"}])
+        result = self.run_review([{"agent": "agy", "model": "one"}])
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.git("branch", "--show-current"), "")
         self.assert_cleaned()
 
     def test_source_must_be_a_local_checkout(self):
-        result = self.run_review([{"agent": "codex", "model": "one"}],
+        result = self.run_review([{"agent": "agy", "model": "one"}],
                                  extra=("--source", str(self.root)))
         self.assert_failed(result)
         self.assertIn("not a git repository", result.stderr)
@@ -365,7 +368,7 @@ class ReviewTests(unittest.TestCase):
         status = self.git("status", "--porcelain")
         staged_diff = self.git("diff", "--cached")
         unstaged_diff = self.git("diff")
-        result = self.run_review([{"agent": "codex", "model": "one"}])
+        result = self.run_review([{"agent": "agy", "model": "one"}])
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Uncommitted changes are not included", result.stderr)
         self.assertEqual((self.repo / ".git" / "config").read_bytes(), config)
@@ -386,7 +389,7 @@ class ReviewTests(unittest.TestCase):
                          f"{remote_commit}:refs/heads/remote-only-{parent}")
                 self.remote_git("update-ref", "refs/heads/feature/example", remote_commit)
                 status = self.git("status", "--porcelain")
-                result = self.run_review([{"agent": "codex", "model": "one"}])
+                result = self.run_review([{"agent": "agy", "model": "one"}])
                 self.assert_failed(result)
                 self.assertIn("rejected", result.stderr)
                 self.assertEqual(self.read_records(), [])
@@ -411,7 +414,7 @@ class ReviewTests(unittest.TestCase):
             f"'update-ref', 'refs/heads/feature/example', {remote_commit!r}], check=True)\n"
             f"os.execv({real_git!r}, [{real_git!r}, *sys.argv[1:]])\n")
         wrapper.chmod(0o755)
-        result = self.run_review([{"agent": "codex", "model": "one"}])
+        result = self.run_review([{"agent": "agy", "model": "one"}])
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.read_records()[0]["commit"], remote_commit)
         _, events = self.read_run_log()
@@ -422,7 +425,7 @@ class ReviewTests(unittest.TestCase):
         self.assert_cleaned()
 
     def test_repeated_models_are_independent_reviewers(self):
-        result = self.run_review([{"agent": "codex", "model": "same"}] * 2)
+        result = self.run_review([{"agent": "agy", "model": "same"}] * 2)
         self.assertEqual(result.returncode, 0, result.stderr)
         records = self.read_records()
         groups = json.loads(result.stdout)
@@ -431,23 +434,23 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual({group["sessionId"] for group in groups},
                          {record["session_id"] for record in records})
         self.assertEqual(len({group["sessionId"] for group in groups}), 2)
-        self.assertTrue(all(group["agent"] == "codex" for group in groups))
+        self.assertTrue(all(group["agent"] == "agy" for group in groups))
         self.assertEqual(sum(len(group["findings"]) for group in groups), 4)
         self.assert_cleaned()
 
     def test_empty_findings_keep_reviewer_sessions(self):
-        result = self.run_review([{"agent": "codex", "model": "empty"},
+        result = self.run_review([{"agent": "agy", "model": "empty"},
                                   {"agent": "claude", "model": "empty"}])
         self.assertEqual(result.returncode, 0, result.stderr)
         groups = json.loads(result.stdout)
-        self.assertEqual([group["agent"] for group in groups], ["codex", "claude"])
+        self.assertEqual([group["agent"] for group in groups], ["agy", "claude"])
         self.assertEqual([group["findings"] for group in groups], [[], []])
         self.assertEqual({group["sessionId"] for group in groups},
                          {record["session_id"] for record in self.read_records()})
         self.assert_cleaned()
 
     def test_sessions_persist_outside_temporary_checkout(self):
-        result = self.run_review([{"agent": "codex", "model": "one"},
+        result = self.run_review([{"agent": "agy", "model": "one"},
                                   {"agent": "claude", "model": "one"}])
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assert_cleaned()
@@ -461,7 +464,7 @@ class ReviewTests(unittest.TestCase):
                 self.assertIsNone(saved["skip_prompt_history"])
 
     def test_cleanup_happens_before_stdout_is_written(self):
-        command, env = self.invocation([{"agent": "codex", "model": "one"}])
+        command, env = self.invocation([{"agent": "agy", "model": "one"}])
         process = subprocess.Popen(command, env=env, stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE, text=True)
         try:
@@ -490,7 +493,7 @@ class ReviewTests(unittest.TestCase):
         self.assert_cleaned()
 
     def test_reviewer_failure_cancels_peers_without_partial_stdout_or_retry(self):
-        result = self.run_review([{"agent": "codex", "model": "fail"},
+        result = self.run_review([{"agent": "agy", "model": "fail"},
                                   {"agent": "claude", "model": "hang"}])
         self.assert_failed(result)
         self.assertIn("fixture failure on stdout", result.stderr)
@@ -508,7 +511,7 @@ class ReviewTests(unittest.TestCase):
                 self.assert_stopped(record["child_pid"])
 
     def test_timeout_stops_cli_and_its_child(self):
-        result = self.run_review([{"agent": "codex", "model": "hang"}], extra=("--timeout", "0.25"))
+        result = self.run_review([{"agent": "agy", "model": "hang"}], extra=("--timeout", "0.25"))
         self.assert_failed(result)
         self.assertIn("timed out", result.stderr)
         _, events = self.read_run_log()
@@ -551,15 +554,14 @@ class ReviewTests(unittest.TestCase):
                     process.communicate()
 
     def test_unreadable_responses_and_cli_error_status_fail(self):
-        cases = [(agent, model) for agent in ("codex", "claude")
-                 for model in ("malformed", "missing")]
-        cases.append(("claude", "cli-error"))
+        cases = [(agent, model) for agent in ("agy", "claude")
+                 for model in ("malformed", "missing", "cli-error")]
         for agent, model in cases:
             with self.subTest(agent=agent, model=model):
                 self.assert_failed(self.run_review([{"agent": agent, "model": model}]))
 
     def test_missing_or_empty_session_ids_fail_without_partial_stdout(self):
-        for agent in ("codex", "claude"):
+        for agent in ("agy", "claude"):
             for model in ("missing-session", "empty-session"):
                 with self.subTest(agent=agent, model=model):
                     self.assert_failed(self.run_review([{"agent": agent, "model": model}]))
@@ -573,20 +575,21 @@ class ReviewTests(unittest.TestCase):
         result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=10)
         self.assert_failed(result)
         self.assertIn("claude", result.stderr)
-        result = self.run_review([{"agent": "codex", "model": "one"}], branch="missing/branch")
+        result = self.run_review([{"agent": "agy", "model": "one"}], branch="missing/branch")
         self.assert_failed(result)
         self.assertIn("local branch 'missing/branch'", result.stderr)
         self.assertEqual(self.read_records(), [])
 
     def test_required_inputs_are_nonempty_and_reviewers_are_well_formed(self):
         base = [sys.executable, str(self.script)]
-        valid = '[{"agent":"codex","model":"one"}]'
+        valid = '[{"agent":"agy","model":"one"}]'
         cases = [[], ["--repo", "repo", "--branch", "main"],
                  ["--repo", "repo", "--branch", " ", "--reviewers", valid],
                  ["--repo", "repo", "--source", " ", "--reviewers", valid],
                  ["--repo", "", "--branch", "main", "--reviewers", valid]]
-        for value in ("[]", "{}", "invalid JSON", '[{"agent":"other","model":"one"}]',
-                      '[{"agent":"codex","model":""}]', '[{"agent":"codex"}]'):
+        for value in ("[]", "{}", "invalid JSON", '[{"agent":"codex","model":"one"}]',
+                      '[{"agent":"other","model":"one"}]',
+                      '[{"agent":"agy","model":""}]', '[{"agent":"agy"}]'):
             cases.append(["--repo", "repo", "--branch", "main", "--reviewers", value])
         for timeout in ("0", "-1", "nan", "inf"):
             cases.append(["--repo", "repo", "--branch", "main", "--reviewers", valid,
