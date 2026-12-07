@@ -1,6 +1,6 @@
 ---
 name: principle-rethink-from-first-principles
-description: "Apply when integrating a new requirement into an existing design."
+description: Apply when invoked by the user
 ---
 # Redesign From First Principles
 
