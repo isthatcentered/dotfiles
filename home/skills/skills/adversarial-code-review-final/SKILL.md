@@ -16,7 +16,7 @@ Use Python 3.10+, Git, and the authenticated CLIs selected by the reviewer list.
 python3 /path/to/adversarial-code-review-final/scripts/review.py \
   --repo git@github.com:owner/repository.git \
   --branch feature/example \
-  --reviewers '[{"agent":"agy","model":"gemini-4-neon-high"},{"agent":"agy","model":"gemini-4-neon-high"},{"agent":"claude","model":"claude-opus-5-5"}]'
+  --reviewers '[{"agent":"agy","model":"gemini-4-neon-high"},{"agent":"agy","model":"gemini-4-neon-high"},{"agent":"claude","model":"claude-opus-5-5"},{"agent":"claude","model":"claude-fable-5-2"}]'
 ```
 
 The script owns the workflow, you are only in charge of running the script with the correct branch and repository and reporting the findings once available.
