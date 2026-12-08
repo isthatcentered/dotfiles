@@ -10,12 +10,12 @@ Protect the user's attention by keeping only real, consequential risks — while
 
 ## Verification & Filtering
 
-Check every Stage 1 finding individually against the actual code, callers, config, and infra:
+Verify every Stage 1 finding individually against this app's real code, config, and infra:
 
-- **Never bundle distinct issues.** Only deduplicate when multiple reviewers reported the *exact same* bug (keep the clearest, most complete version and note which reviewers flagged it). Two related bugs with different triggers or root causes stay two separate findings.
-- **Preserve and enrich.** Keep every field from the original Stage 1 finding so each surviving finding stands on its own; enrich or refine any field with extra proof, callers, or context you uncover during verification.
-- **Prove it (`/principle-prove-it-works`).** Seek direct, irrefutable proof for each finding: trigger it through the UI or backend, run a repro against the real code, or run a read-only CLI/infra check (e.g. querying cloud resources and pasting the returned output). Leave repo files and production state unmodified.
-- **Drop only with concrete evidence** (`file:line` or command output) if the issue cannot happen in realistic usage of this app, is already mitigated by verified code/config/infra, conflicts with an intentional system invariant, or is negligible theoretical hardening. Keep everything else — including unverified runtime/infra prerequisites that could not be checked live — and label its proof level honestly.
+- **One finding per distinct bug.** Deduplicate only identical bugs across reviewers (note who flagged it).
+- **Prove it (`/principle-prove-it-works`).** Trigger it via the UI/backend, run a real-code repro, or run read-only infra/CLI checks without modifying repo files or prod state.
+- **Drop only with evidence** (e.g. `file:line`, screenshot, command output) if unreachable in real usage, already mitigated, intentional by design, or negligible hardening.
+- **Keep everything else** — including unverified runtime/infra prerequisites — preserving every Stage 1 field and enriching it with what you verified.
 
 ## Rating (Surviving Findings Only)
 
@@ -34,4 +34,4 @@ Rate **Severity**, **Blast Radius**, **Likelihood**, and **Proof** only for surv
    - **Severity, Blast Radius & Likelihood** (with 1-line rationale each)
    - **Proof:** `Proven | Traced in code | Unproven` — exact command/steps and observed output (or why it wasn't run / what needs checking)
    - **Skeptic notes:** extra context, callers, or repo evidence that doesn't fit the existing fields (omit if none)
-2. **Filtered Out** — 1 line per dropped finding: `<title> — dropped: <concrete reason + file:line or command output>`.
+2. **Filtered Out** — 1 line per dropped finding: `<title> — dropped: <reason + evidence>`.
