@@ -13,7 +13,7 @@ Protect the user's attention by keeping only real, consequential risks — while
 Check every Stage 1 finding individually against the actual code, callers, config, and infra:
 
 - **Never bundle distinct issues.** Only deduplicate when multiple reviewers reported the *exact same* bug (keep the clearest, most complete version and note which reviewers flagged it). Two related bugs with different triggers or fixes stay two separate findings.
-- **Preserve all detail.** Every surviving finding must keep at least all the information from Stage 1 (locations, diffs, explanation, trigger steps, assumptions) — only refine or add what you verified. Never compress a surviving finding into a vague summary.
+- **Preserve and enrich.** Keep every field from the original Stage 1 finding so each surviving finding stands on its own; enrich or refine any field with extra proof, callers, or context you uncover during verification.
 - **Drop only with concrete repo evidence** if the issue cannot happen in realistic usage of this app, is already mitigated by verified code/config/infra, conflicts with an intentional system invariant, or is negligible theoretical hardening.
 - **Keep** if a realistic failure path holds in code, OR if it exposes an unverified runtime/infra prerequisite (migration, env/config, permission, rollout hazard) that the repo does not prove is ready — flag the missing proof rather than assuming it is handled elsewhere.
 
@@ -29,8 +29,8 @@ Rate **Severity**, **Blast Radius**, and **Likelihood** only for surviving findi
 
 ## Output
 
-1. **Surviving Findings** — sorted by Severity (`High → Low`), then Blast Radius (`System → User → Call`), then Likelihood (`High → Medium → Unknown → Low`). For each finding, keep all Stage 1 sections intact and add:
+1. **Surviving Findings** — sorted by Severity (`High → Low`), then Blast Radius (`System → User → Call`), then Likelihood (`High → Medium → Unknown → Low`). Output each finding with **every field from the original Stage 1 finding** (preserving all original detail and enriching it with anything additional you verified) plus:
    - **Severity, Blast Radius & Likelihood** (with 1-line rationale each)
    - **Confidence:** `Verified in code` or `Unverified runtime/infra assumption: <what>`
-   - **Skeptic notes:** additional context, callers, or repo evidence found during verification (omit if none)
+   - **Skeptic notes:** extra context, callers, or repo evidence that doesn't fit the existing fields (omit if none)
 2. **Filtered Out** — 1 line per dropped finding: `<title> — dropped: <concrete reason + file:line>`.
