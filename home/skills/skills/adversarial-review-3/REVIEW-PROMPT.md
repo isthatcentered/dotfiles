@@ -10,7 +10,7 @@ Prevent broken code from reaching production. Surface every real issue introduce
 ## Approach
 
 1. **Understand the change first.** Inspect the full diff, untracked files, commit messages, and surrounding code to establish **Before**, **After**, **Intent**, and **Drift** (anything changed outside the stated intent).
-2. **Cover every changed surface.** Walk through all changed files and the callers, contracts, config, and infra they touch — do not stop after finding one or two issues. Report each distinct defect as its own separate finding; never bundle multiple issues together.
+2. **Cover every changed surface.** Walk through every changed file — along with the callers, contracts, config, and infra it touches — until you have inspected the entire change. Give every distinct issue its own separate finding.
 
 ## Report Format
 
