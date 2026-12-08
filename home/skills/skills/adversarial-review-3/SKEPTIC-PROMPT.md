@@ -19,14 +19,15 @@ Check every Stage 1 finding individually against the actual code, callers, confi
 
 ## Rating (Surviving Findings Only)
 
-Rate **Impact** and **Likeliness** only for surviving findings, with a 1-line rationale for each:
-- **Impact** (if triggered): **High** = data loss/corruption, security breach, outage, or broken core flow | **Medium** = degraded or wrong behavior with workaround or bounded scope | **Low** = minor behavioral glitch with negligible consequence.
-- **Likeliness** (in expected usage): **High** = routine user/system path hits it | **Medium** = realistic edge case, race window, or specific config | **Low** = rare precondition | **Unknown** = depends on unverified runtime/infra state.
+Verify and adjust **Severity**, **Blast Radius**, and **Likelihood** for every surviving finding (with a 1-line rationale each):
+- **Severity** *(what breaks)*: **High** = irreversible data loss/corruption, security breach, or outage | **Medium** = persistent bad state or broken core flow (e.g. corrupted user record, stuck account) | **Low** = transient failure, no bad state (retry/refresh recovers).
+- **Blast Radius** *(who is hit)*: **System** = all users, cross-tenant, or whole app | **User** = one user, resource, or tenant | **Call** = this single request/action.
+- **Likelihood** *(out of 1,000 callers)*: **High** = frequent (30%+, routine path hits it) | **Medium** = occasional (~10%, realistic edge case/config/race) | **Low** = rare (~1% or less, specific precondition) | **Unknown** = depends on unverified runtime/infra state.
 
 ## Output
 
-1. **Surviving Findings** — sorted by Impact (`High → Low`), then Likeliness (`High → Medium → Unknown → Low`). For each finding, keep all Stage 1 sections intact and add:
-   - **Impact & Likeliness** (with 1-line rationale each)
+1. **Surviving Findings** — sorted by Severity (`High → Low`), then Blast Radius (`System → User → Call`), then Likelihood (`High → Medium → Unknown → Low`). For each finding, keep all Stage 1 sections intact and add:
+   - **Severity, Blast Radius & Likelihood** (with 1-line rationale each)
    - **Confidence:** `Verified in code` or `Unverified runtime/infra assumption: <what>`
    - **Skeptic notes:** additional context, callers, or repo evidence found during verification (omit if none)
 2. **Filtered Out** — 1 line per dropped finding: `<title> — dropped: <concrete reason + file:line>`.
