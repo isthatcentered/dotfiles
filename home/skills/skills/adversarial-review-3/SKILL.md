@@ -35,4 +35,8 @@ For the HTML report:
   - **How to trigger / reproduce** (prerequisites, concrete steps, expected vs actual)
   - **Blast radius**, **Assumptions / uncertainty**, **Impact & Likeliness rationale**, and **Skeptic notes** (if any)
   - **Minimal fix** (code sketch or infra/ops action)
+- **Interactive triage**:
+  - Mark each finding as **done** or **rejected** — marked findings move to a separate resolved list at the bottom (reversible).
+  - Add a **comment** on any finding.
+  - **Copy full finding** button per finding that copies all its fields (title, `file:line`, Type, Impact/Likeliness + rationale, Confidence, Before/After code, explanation, trigger steps, blast radius, assumptions, Skeptic notes, minimal fix, and my comment if any).
 - **Filtered-out appendix** at the bottom: 1 line per dropped finding (`<title> — dropped: <reason + evidence>`).
