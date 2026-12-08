@@ -20,9 +20,12 @@ Check every Stage 1 finding individually against the actual code, callers, confi
 ## Rating (Surviving Findings Only)
 
 Verify and adjust **Severity**, **Blast Radius**, and **Likelihood** for every surviving finding (with a 1-line rationale each):
-- **Severity** *(what breaks)*: **High** = irreversible data loss/corruption, security breach, or outage | **Medium** = persistent bad state or broken core flow (e.g. corrupted user record, stuck account) | **Low** = transient failure, no bad state (retry/refresh recovers).
-- **Blast Radius** *(who is hit)*: **System** = all users, cross-tenant, or whole app | **User** = one user, resource, or tenant | **Call** = this single request/action.
-- **Likelihood** *(out of 1,000 callers)*: **High** = frequent (30%+, routine path hits it) | **Medium** = occasional (~10%, realistic edge case/config/race) | **Low** = rare (~1% or less, specific precondition) | **Unknown** = depends on unverified runtime/infra state.
+
+| Field | Values |
+|---|---|
+| **Severity** *(what breaks)* | **Low** = transient failure, no bad state (retry/refresh recovers)<br>**Medium** = persistent bad state or broken core flow (e.g. corrupted user record, stuck account)<br>**High** = irreversible data loss/corruption, security breach, or outage |
+| **Blast Radius** *(who is hit)* | **Call** = this single request/action<br>**User** = one user, resource, or tenant<br>**System** = all users, cross-tenant, or whole app |
+| **Likelihood** *(out of 1,000 callers)* | **Low** = rare (~1% or less, specific precondition)<br>**Medium** = occasional (~10%, realistic edge case/config/race)<br>**High** = frequent (30%+, routine path hits it)<br>**Unknown** = depends on unverified runtime/infra state |
 
 ## Output
 
