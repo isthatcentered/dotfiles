@@ -29,5 +29,4 @@ Rate **Impact** and **Likeliness** only for surviving findings, with a 1-line ra
    - **Impact & Likeliness** (with 1-line rationale each)
    - **Confidence:** `Verified in code` or `Unverified runtime/infra assumption: <what>`
    - **Skeptic notes:** additional context, callers, or repo evidence found during verification (omit if none)
-   - **Minimal fix:** concise code sketch or infra/ops action
 2. **Filtered Out** — 1 line per dropped finding: `<title> — dropped: <concrete reason + file:line>`.
