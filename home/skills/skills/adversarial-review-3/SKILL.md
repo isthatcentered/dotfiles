@@ -18,7 +18,7 @@ Single-pass reviews either stop at the first obvious bug or drown the author in 
    - **Security, Boundaries & Infra Readiness** — trust boundaries, auth, data exposure, and unready runtime/infra prerequisites (env/config, migrations, permissions, provisioning, rollout skew, external limits).
    If all 3 return zero findings, report clean and stop.
 3. **Stage 2 — Skeptic Filter & Rating (1 × Neon High)**
-   Read [SKEPTIC-PROMPT.md](./SKEPTIC-PROMPT.md) and dispatch 1 Neon High subagent with `{{REVIEW_BASE}}` and all Stage 1 reports (`{{STAGE_1_FINDINGS}}`).
+   Read [SKEPTIC-PROMPT.md](./SKEPTIC-PROMPT.md) and dispatch 1 Neon High subagent (with command/network access to run live proofs) with `{{REVIEW_BASE}}` and all Stage 1 reports (`{{STAGE_1_FINDINGS}}`).
    If zero findings survive, report clean in text (include the filtered-out reasons) and stop.
 
 ## Presenting the Findings
