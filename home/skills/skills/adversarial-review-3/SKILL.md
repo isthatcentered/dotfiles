@@ -25,17 +25,13 @@ Single-pass reviews either stop at the first obvious bug or drown the author in 
 
 Write one standalone HTML report in `/tmp/` (inspired by `/show-me`) and share its full path, then stop and wait for my decision on which findings to fix.
 
-Preserve **every detail** of every surviving finding — never summarize away code excerpts, reproduction steps, or assumptions, and never merge distinct bugs into one entry.
+Preserve **every detail** returned by Stage 2 — never summarize away finding content, and never merge distinct bugs into one entry.
 
 For the HTML report:
-- **Scannable overview**: list each surviving finding with its title, `file:line`, Type, Impact, Likeliness, Confidence, and "What goes wrong".
-- **Full detail per finding** (visible or expandable without losing context):
-  - **Before / After code excerpts** (syntax-highlighted; clearly label added or deleted code when one side is absent)
-  - **Visual "how it happens" diagram** alongside the step-by-step causal chain (**Why it happens**)
-  - **How to trigger / reproduce** (prerequisites, concrete steps, expected vs actual)
-  - **Blast radius**, **Assumptions / uncertainty**, **Impact & Likeliness rationale**, and **Skeptic notes** (if any)
+- **Scannable overview**: list each surviving finding with its headline metadata and short summary so I can scan at a glance.
+- **Full detail per finding** (visible or expandable without losing context): render every field returned by Stage 2, with syntax-highlighted code excerpts (labeling added/deleted code when one side is absent) and a visual "how it happens" diagram.
 - **Interactive triage**:
   - Mark each finding as **done** or **rejected** — marked findings move to a separate resolved list at the bottom (reversible).
   - Add a **comment** on any finding.
-  - **Copy full finding** button per finding that copies all its fields (title, `file:line`, Type, Impact/Likeliness + rationale, Confidence, Before/After code, explanation, trigger steps, blast radius, assumptions, Skeptic notes, and my comment if any).
-- **Filtered-out appendix** at the bottom: 1 line per dropped finding (`<title> — dropped: <reason + evidence>`).
+  - **Copy full finding** button per finding that copies all of its Stage 2 fields plus my comment (if any).
+- **Filtered-out appendix** at the bottom: 1 line per dropped finding.
