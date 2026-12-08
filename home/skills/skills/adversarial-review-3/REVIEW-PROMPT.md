@@ -2,7 +2,7 @@ Review the branch changes since `{{REVIEW_BASE}}`.
 
 ## Intent
 
-Surface every real behavioral or runtime/infra defect introduced or exposed by this change. A separate Skeptic stage filters noise and rates severity later; it cannot recover bugs you never looked for. Understand what the system did before and why this change exists before hunting for defects.
+Prevent broken code from reaching production. Surface every real issue introduced or exposed by this change so nothing slips through. Understand what the system did before and why this change exists before looking for bugs.
 
 **Primary lens** (dig deepest here, while still reporting serious defects you uncover outside it):
 {{FOCUS_LENS}}
