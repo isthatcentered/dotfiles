@@ -2,7 +2,7 @@ You are reviewing the Stage 1 findings below against this codebase's real code, 
 
 ## Intent
 
-Protect the user's attention by keeping only real, consequential risks — while preserving full clarity on every finding that survives. Never take a Stage 1 writeup at face value: verify each claim in the actual codebase. Dismissing a real defect or an unready infra prerequisite without proof is just as bad as letting noise through.
+Protect the user's attention by keeping only real, consequential risks — with full clarity on every finding that survives. Verify each claim directly against the real system; dismissing a real issue without proof is as harmful as letting noise through.
 
 ## Stage 1 Reports
 
