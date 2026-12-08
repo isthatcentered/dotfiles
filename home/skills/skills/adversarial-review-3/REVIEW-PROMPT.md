@@ -21,22 +21,17 @@ Then list each finding separately (or `No supported findings identified`):
 <finding-template>
 ### N. <Specific trigger causes observable failure>
 
-- **Severity:** `<low | medium | high>` — `<1-line why>`
-- **Blast Radius:** `<call | user | system>` — `<who or what is hit>`
-- **Likelihood:** `<low | medium | high | unknown>` — `<1-line why>`
 - **Location:** `<path>:<start>-<end>` (plus any related locations)
+
+- **Diff:** Before/after side-by-side diff
+
 - **Type:** `State/Logic | Regression | Concurrency | Security | Infra`
+
 - **What goes wrong:** /explain the issue and observable consequences.
-- **Code excerpt:** Exact relevant **Before** and **After** snippets (or mark `New code` / `Deleted`) with enough context to see the defect immediately.
+
 - **Why it happens:** Causal chain from the code to the failure, naming the violated invariant, contract, or infra assumption.
+
 - **How to trigger:** /show-me Prerequisites, concrete steps/inputs, and expected vs actual behavior.
+
 - **Assumptions & uncertainty:** What must be true for this to happen and anything unverified.
 </finding-template>
-
-### Ratings
-
-| Field | Values |
-|---|---|
-| **Severity** *(what breaks)* | **Low** = transient failure, no bad state (retry/refresh recovers)<br>**Medium** = persistent bad state or broken core flow (e.g. corrupted user record, stuck account)<br>**High** = irreversible data loss/corruption, security breach, or outage |
-| **Blast Radius** *(who is hit)* | **Call** = this single request/action<br>**User** = one user, resource, or tenant<br>**System** = all users, cross-tenant, or whole app |
-| **Likelihood** *(out of 1,000 callers)* | **Low** = rare (~1% or less, specific precondition)<br>**Medium** = occasional (~10%, realistic edge case/config/race)<br>**High** = frequent (30%+, routine path hits it)<br>**Unknown** = depends on unverified runtime/infra state |
