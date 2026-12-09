@@ -32,75 +32,9 @@ vim.keymap.set('n', '<M-j>', function()
 end, { desc = 'Next Diagnostic', noremap = true })
 
 -- Quickfix navigation
-local function current_window_is_quickfix_item(quickfix, index)
-  local item = quickfix.items[index]
-
-  if not item or item.bufnr == 0 or item.lnum == 0 then
-    return false
-  end
-
-  local cursor = vim.api.nvim_win_get_cursor(0)
-  local cursor_col = cursor[2] + 1
-
-  return item.bufnr == vim.api.nvim_get_current_buf() and item.lnum == cursor[1] and (item.col == 0 or item.col == cursor_col)
-end
-
-local function quickfix_state()
-  return vim.fn.getqflist { idx = 0, items = 0, size = 0 }
-end
-
-local function go_to_next_quickfix()
-  local quickfix = quickfix_state()
-
-  if quickfix.size == 0 then
-    vim.notify('Quickfix list is empty', vim.log.levels.WARN)
-    return
-  end
-
-  if quickfix.idx < 1 then
-    vim.cmd 'cfirst'
-    return
-  end
-
-  if not current_window_is_quickfix_item(quickfix, quickfix.idx) then
-    vim.cmd('cc ' .. quickfix.idx)
-    return
-  end
-
-  if quickfix.idx == quickfix.size then
-    vim.cmd 'cfirst'
-  else
-    vim.cmd 'cnext'
-  end
-end
-
-local function go_to_previous_quickfix()
-  local quickfix = quickfix_state()
-
-  if quickfix.size == 0 then
-    vim.notify('Quickfix list is empty', vim.log.levels.WARN)
-    return
-  end
-
-  if quickfix.idx < 1 then
-    vim.cmd 'clast'
-    return
-  end
-
-  if not current_window_is_quickfix_item(quickfix, quickfix.idx) then
-    vim.cmd('cc ' .. quickfix.idx)
-    return
-  end
-
-  if quickfix.idx == 1 then
-    vim.cmd 'clast'
-  else
-    vim.cmd 'cprevious'
-  end
-end
-
-vim.keymap.set('n', '<M-h>', go_to_previous_quickfix, { desc = 'Previous Quickfix' })
-vim.keymap.set('n', '<M-l>', go_to_next_quickfix, { desc = 'Next Quickfix' })
+local quickfix_nav = require 'isthatcentered.quickfix_nav'
+vim.keymap.set('n', '<M-h>', quickfix_nav.previous, { desc = 'Previous Quickfix' })
+vim.keymap.set('n', '<M-l>', quickfix_nav.next, { desc = 'Next Quickfix' })
 
 -- TODO: Use onPublishDiagnostics to cap eslint max severity. This avoids having to override every sign handler
 
