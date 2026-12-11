@@ -1,7 +1,6 @@
 ---
 name: review-and-recommend
-description: Use when invoked by the user
-disable-model-invocation: true
+description: Use when the user says review and recommend or when investigating a bug, failure, or review finding to understand the root cause and weigh fix options before changing code.
 ---
 # Review and recommend
 

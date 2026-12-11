@@ -1,5 +1,5 @@
 ---
-name: principle-every-word-earns-its-place
+ostty 1.4.0   iname: principle-every-word-earns-ts-place
 description: Use when invoked by the user
 ---
 # Every word earns its place

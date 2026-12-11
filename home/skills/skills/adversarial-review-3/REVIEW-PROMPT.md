@@ -27,11 +27,12 @@ Then list each finding separately (or `No supported findings identified`):
 
 - **Type:** `State/Logic | Regression | Concurrency | Security | Infra`
 
-- **What goes wrong:** /explain the issue and observable consequences.
+- **How to trigger:** A set of 1 to n Given/When/Then scenarios to reproduce the issue.
+
+- **Description** /explain the issue.
 
 - **Why it happens:** Causal chain from the code to the failure, naming the violated invariant, contract, or infra assumption.
 
-- **How to trigger:** /show-me Prerequisites, concrete steps/inputs, and expected vs actual behavior.
 
 - **Assumptions & uncertainty:** What must be true for this to happen and anything unverified.
 </finding-template>

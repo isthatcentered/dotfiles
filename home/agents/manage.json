@@ -1,4 +1,4 @@
 {
   "platforms": ["macos", "linux"],
-  "targets": ["~/.claude", "~/.agents", "~/.codex", "~/.pi/agent"]
+  "targets": ["~/.claude", "~/.agents", "~/.codex", "~/.pi/agent", "~/.gemini/config"]
 }

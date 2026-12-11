@@ -55,7 +55,7 @@ binds {
     Mod+B                               hotkey-overlay-title="Open Browser: Google Chrome" { spawn "google-chrome-stable"; }
     Mod+semicolon                       repeat=false hotkey-overlay-title="Keyboard Pointer: waynav" { spawn-sh "exec \"$HOME/.local/bin/waynav\""; }
     ALT+Space                           repeat=false allow-inhibiting=false hotkey-overlay-title="Toggle Dictation: Hex" { spawn-sh "exec \"$HOME/.local/bin/hex\" dictation toggle"; }
-    ALT+Ctrl+Space                      repeat=false allow-inhibiting=false hotkey-overlay-title="Toggle Annotation: Hex" { spawn-sh "exec \"$HOME/.local/bin/hex\" annotate toggle"; }
+    ALT+Ctrl+Space                      repeat=false allow-inhibiting=false hotkey-overlay-title="Toggle Annotation: Hex" { spawn-sh "exec ~/.config/niri/hex-annotate.sh"; }
 
     // --- Noctalia ---
     Mod+Shift+Return                    hotkey-overlay-title="Open Wallpaper Selector: noctalia wallpaper toggle" { spawn-sh "noctalia msg panel-toggle wallpaper"; }
