@@ -12,3 +12,5 @@ description: Use when the user says review and recommend or when investigating a
 4. Call out the **right fix**. If it differs from the recommendation, explain
    why.
 5. Stop and wait for a choice; do not implement yet.
+
+An option built on an unverified assumption wastes a decision. Before presenting options, check every assumption against the real system and surrounding components; state explicitly what remains unverified.

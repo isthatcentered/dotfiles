@@ -23,15 +23,4 @@ Single-pass reviews either stop at the first obvious bug or drown the author in 
 
 ## Presenting the Findings
 
-Write one standalone HTML report in `/tmp/` (inspired by `/show-me`) and share its full path, then stop and wait for my decision on which findings to fix.
-
-Preserve **every detail** returned by Stage 2 — never summarize away finding content, and never merge distinct bugs into one entry.
-
-For the HTML report:
-- **Scannable overview**: list each surviving finding with its headline metadata and short summary so I can scan at a glance.
-- **Full detail per finding** (visible or expandable without losing context): render every field returned by Stage 2, with syntax-highlighted code excerpts (labeling added/deleted code when one side is absent) and a visual "how it happens" diagram.
-- **Interactive triage**:
-  - Mark each finding as **done** or **rejected** — marked findings move to a separate resolved list at the bottom (reversible).
-  - Add a **comment** on any finding.
-  - **Copy full finding** button per finding that copies all of its Stage 2 fields plus my comment (if any).
-- **Filtered-out appendix** at the bottom: 1 line per dropped finding.
+Present each finding ordered by likelihood then severity. For each finding, /explain
