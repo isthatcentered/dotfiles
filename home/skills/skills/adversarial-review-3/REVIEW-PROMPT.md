@@ -4,13 +4,17 @@ Review the branch changes since `{{REVIEW_BASE}}`.
 
 Prevent broken code from reaching production. Surface every real issue introduced or exposed by this change so nothing slips through. Understand what the system did before and why this change exists before looking for bugs.
 
-**Primary lens** (dig deepest here, while still reporting serious defects you uncover outside it):
-{{FOCUS_LENS}}
+## Lenses
+
+Inspect through all three lenses (plus any serious defect outside them):
+- **Correctness & Blast Radius** — *Where can this leave invalid state, break an invariant, or silently break something downstream?*
+- **Timing, Lifecycle & Failure Modes** — *What breaks when things start up, tear down, run concurrently, arrive out of order, happen twice, or fail halfway?*
+- **Security, Trust Boundaries & Runtime Readiness** — *How can this be abused across trust boundaries, and is everything it assumes about the runtime/infra actually ready?*
 
 ## Approach
 
 1. **Understand the change first.** Inspect the full diff, untracked files, commit messages, and surrounding code to establish **Before**, **After**, **Intent**, and **Drift** (anything changed outside the stated intent).
-2. **Cover every changed surface.** Walk through every changed file — along with the callers, contracts, config, and infra it touches — until you have inspected the entire change. Give every distinct issue its own separate finding.
+2. **Cover every changed surface across all three lenses.** Walk through every changed file — along with the callers, contracts, config, and infra it touches — until you have inspected the entire change. Give every distinct issue its own separate finding.
 
 ## Report Format
 

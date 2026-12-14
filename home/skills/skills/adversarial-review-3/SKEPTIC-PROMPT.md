@@ -12,7 +12,7 @@ Protect the user's attention by keeping only real, consequential risks — with 
 
 Verify every Stage 1 finding individually against this app's real code, config, and infra:
 
-- **One finding per distinct bug.** Deduplicate only identical bugs across reviewers (note who flagged it).
+- **One finding per distinct bug.** Deduplicate identical bugs across reviewers by merging their strongest details (triggers, locations, causal chain) and noting agreement (e.g. `2/3 reviewers`); verify single-reviewer catches with the same rigor.
 - **Prove it (`/principle-prove-it-works`).** Trigger it via the UI/backend, run a real-code repro, or run read-only infra/CLI checks without modifying repo files or prod state.
 - **Drop only with evidence** (e.g. `file:line`, screenshot, command output) if unreachable in real usage, already mitigated, intentional by design, or negligible hardening.
 - **Keep everything else** — including unverified runtime/infra prerequisites — preserving every Stage 1 field and enriching it with what you verified.
