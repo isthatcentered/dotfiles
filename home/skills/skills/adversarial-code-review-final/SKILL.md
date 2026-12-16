@@ -1,7 +1,6 @@
 ---
 name: adversarial-code-review-final
-description: Run an explicitly requested scripted code review of a repository branch with a supplied list of Antigravity CLI (agy) and Claude reviewers, returning all findings as a JSON array.
-disable-model-invocation: true
+description: Use when invoked by the user
 ---
 
 Run the bundled script to execute the entire review workflow. Require a repository URL and a nonempty JSON array of reviewers. Each reviewer has an `agent` (`agy` or `claude`) and a nonempty `model` string. If the lineup is not provided, default to the lineup presented in the example below. The branch defaults to the current local branch; pass `--branch` to select another existing local branch.

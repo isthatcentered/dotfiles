@@ -1,7 +1,6 @@
 ---
 name: teach
-description: Use when the user asks you to help him understand something 
-disable-model-invocation: true
+description: Use when invoked by the user
 ---
 ## Goal
 Help me understand how this works and why it works this way. First, identify what’s preventing me from understanding it.

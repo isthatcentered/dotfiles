@@ -1,7 +1,6 @@
 ---
 name: adversarial-refactor-audit
-description: Orchestrate a multi-agent change audit following a refactor
-disable-model-invocation: true
+description: Use when invoked by the user
 ---
 
 You are the orchestrator of an adversarial code audit. 

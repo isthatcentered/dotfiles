@@ -1,7 +1,6 @@
 ---
 name: code-simplifier
-description: Simplify code by removing low-value abstractions, inlining needless helpers, and reducing indirection while preserving behavior. Do not use unless specifically asked by the user.
-disable-model-invocation: true
+description: Use when invoked by the user
 ---
 
 # Code Simplifier

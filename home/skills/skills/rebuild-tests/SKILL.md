@@ -1,7 +1,6 @@
 ---
 name: rebuild-tests
 description: Use when invoked by the user
-disable-model-invocation: true
 ---
 # Rebuild the tests
 

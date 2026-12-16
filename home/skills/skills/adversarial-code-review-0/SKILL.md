@@ -1,7 +1,6 @@
 ---
 name: adversarial-code-review-0
-description: Orchestrate a multi-agent adversarial code review. 
-disable-model-invocation: true
+description: Use when invoked by the user
 ---
 
 You are the orchestrator of an adversarial code review.

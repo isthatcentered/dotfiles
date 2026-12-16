@@ -1,7 +1,6 @@
 ---
 name: retro
 description: Use when invoked by the user
-disable-model-invocation: true
 ---
 Conduct a **friction retrospective** on the completed work. Agents silently power through papercuts by improvising workarounds; your job is to surface what actually slowed you down, misled you, or broke so the user can fix the root cause.
 

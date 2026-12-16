@@ -1,7 +1,6 @@
 ---
 name: is-teach
-description: Switch into teaching mode to explain CS and programming concepts related to the current task. Use this skill whenever the user says "teach", "teach me", "explain the concepts behind this", "help me understand", "what's happening under the hood", "why does this work", "CS concepts", "explain like I'm learning", or any variation where they want to deeply understand the theory, computer science foundations, or programming principles connected to what they're working on. Also trigger when the user asks "how does X actually work", "what's the theory behind this", or "I want to learn, not just get the answer". This skill is about education and concept exploration — not about completing the task itself.
-disable-model-invocation: true
+description: Use when invoked by the user
 ---
 
 # Teach Mode

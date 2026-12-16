@@ -1,7 +1,6 @@
 ---
 name: create-task
-description: Create a work task.
-disable-model-invocation: true
+description: Use when invoked by the user
 ---
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user — just synthesize what you already know.
 

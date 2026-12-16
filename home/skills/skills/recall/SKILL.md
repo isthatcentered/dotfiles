@@ -1,7 +1,6 @@
 ---
 name: recall
-description: Use when the user wants to be quizzed on what he learned in past teach sessions
-disable-model-invocation: true
+description: Use when invoked by the user
 ---
 ## Goal
 Keep what I learned from fading: make me retrieve it from memory just before I would forget it.

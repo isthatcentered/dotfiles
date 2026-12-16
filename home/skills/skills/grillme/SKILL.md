@@ -1,7 +1,6 @@
 ---
 name: grillme
-description: A relentless interview to sharpen a plan or design.
-disable-model-invocation: true
+description: Use when invoked by the user
 ---
 
 Run a `/grilling` session.

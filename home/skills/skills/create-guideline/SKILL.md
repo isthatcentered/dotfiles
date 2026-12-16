@@ -1,7 +1,6 @@
 ---
 name: create-guideline
-description: "Turn a code example into a reusable pattern document — a 'lean standard' that codifies how to use a library or how to write something a specific way, saved to the .agents/patterns directory. Do not use unless specifically asked by the user"
-disable-model-invocation: true
+description: Use when invoked by the user
 ---
 
 # Create Guideline

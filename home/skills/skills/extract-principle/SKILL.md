@@ -1,7 +1,6 @@
 ---
 name: extract-principle
 description: Use when invoked by the user
-disable-model-invocation: true
 ---
 Be assertive: must, not should
 Start witht the intent

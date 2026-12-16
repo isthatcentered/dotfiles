@@ -1,7 +1,6 @@
 ---
 name: adversarial-review-3
 description: Use when invoked by the user
-disable-model-invocation: true
 ---
 
 # Adversarial Review
