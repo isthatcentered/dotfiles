@@ -58,39 +58,17 @@ journalctl --user --unit kanata.service --follow
 
 ## macOS
 
-Kanata needs the Karabiner virtual keyboard driver and the permissions described
-in the [upstream macOS setup guide](https://github.com/jtroo/kanata/blob/main/docs/setup-macos.md).
-The supplied plist runs Kanata as a root LaunchDaemon.
+[Keymaster](https://github.com/isthatcentered/keymaster) is in charge of Kanata:
+it runs it at boot, turns it on and off, and chooses and reloads the config.
 
-### Install or update
+1. Install Kanata and the Karabiner virtual keyboard driver, and grant Kanata its
+   permissions, as described in the
+   [upstream macOS setup guide](https://github.com/jtroo/kanata/blob/main/docs/setup-macos.md).
+   Skip its optional LaunchDaemon step for Kanata, since Keymaster does that.
+2. Install [Keymaster](https://github.com/isthatcentered/keymaster#install). It
+   takes over an existing `dev.kanata.kanata` service, including its config.
+3. In Keymaster's menu, choose this directory's `kanata.kbd` under **Config**.
 
-Edit both absolute paths in `kanata.plist` for your machine: the Kanata binary
-and this directory's shared `kanata.kbd`.
-
-```sh
-kanata --check --cfg "$PWD/kanata.kbd"
-```
-
-If the daemon is already installed, unload it first. This is also required when
-migrating from the former `macos/kanata.kbd` path:
-
-```sh
-sudo launchctl bootout system/dev.kanata.kanata
-```
-
-Then install and load the updated plist:
-
-```sh
-sudo cp kanata.plist /Library/LaunchDaemons/dev.kanata.kanata.plist
-sudo chown root:wheel /Library/LaunchDaemons/dev.kanata.kanata.plist
-sudo launchctl bootstrap system /Library/LaunchDaemons/dev.kanata.kanata.plist
-```
-
-Restart after editing the configuration:
-
-```sh
-sudo launchctl kickstart -k system/dev.kanata.kanata
-```
-
-If the plist changes, repeat the unload, copy, and bootstrap steps above.
-Standard error is logged to `/var/log/kanata.log`.
+After editing the configuration, choose **Reload Config** in Keymaster's menu. It
+checks the file first and keeps the current configuration running if there is a
+mistake. Kanata's errors are logged to `/var/log/keymaster-kanata.log`.
