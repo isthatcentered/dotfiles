@@ -22,7 +22,8 @@ workspace_style = "icon_and_name"
 
 [decorations.borders]
 inactive_enabled = false
-enabled = true
+enabled = false
+inactive_dim = 0.2
 placement = "inside"
 
 [input]
@@ -31,3 +32,7 @@ scroll_gestures = true
 overview_gesture = true
 overview_gesture_fingers = 3
 scroll_gesture_fingers = 2
+
+[keys]
+"mod-return" = "spawn-sh open -na Ghostty"
+"mod-b" = "spawn-sh open -na 'Google Chrome' --args --new-window"
