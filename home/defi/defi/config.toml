@@ -37,3 +37,4 @@ scroll_gesture_modifier = "none"
 [keys]
 "mod-return" = "spawn-sh open -na Ghostty"
 "mod-b" = "spawn-sh open -na 'Google Chrome' --args --new-window"
+"mod-e" = "spawn-sh open ~"
