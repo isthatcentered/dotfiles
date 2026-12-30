@@ -3,7 +3,7 @@ default_column_width = 1.0
 always_center_single_column = false
 default_column_display = "normal"
 preset_column_widths = [0.33, 0.5, 0.66, 0.8, 1.0]
-outer_top_gap = 0.0
+outer_top_gap = 4.0
 outer_bottom_gap = 0.0
 outer_left_gap = 0.0
 outer_right_gap = 0.0
@@ -23,7 +23,7 @@ workspace_style = "icon_and_name"
 [decorations.borders]
 inactive_enabled = false
 enabled = true
-placement = "outside"
+placement = "inside"
 
 [input]
 mouse_follows_focus = true
