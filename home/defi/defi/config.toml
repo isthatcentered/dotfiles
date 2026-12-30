@@ -23,7 +23,7 @@ workspace_style = "icon_and_name"
 [decorations.borders]
 inactive_enabled = false
 enabled = false
-inactive_dim = 0.05
+inactive_dim = 0.1
 placement = "inside"
 
 [input]
