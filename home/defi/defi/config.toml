@@ -31,7 +31,8 @@ mouse_follows_focus = true
 scroll_gestures = true
 overview_gesture = true
 overview_gesture_fingers = 3
-scroll_gesture_fingers = 2
+scroll_gesture_fingers = 3
+scroll_gesture_modifier = "none"
 
 [keys]
 "mod-return" = "spawn-sh open -na Ghostty"
